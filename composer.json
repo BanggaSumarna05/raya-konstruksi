@@ -21,6 +21,7 @@
         "laravel/framework": "^12.69",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.9",
+        "netresearch/security-audit-skill": "*",
         "tightenco/ziggy": "^2.0"
     },
     "require-dev": {
@@ -75,6 +76,7 @@
         "preferred-install": "dist",
         "sort-packages": true,
         "allow-plugins": {
+            "netresearch/composer-agent-skill-plugin": true,
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
         }

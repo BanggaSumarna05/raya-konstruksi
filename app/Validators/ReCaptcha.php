@@ -8,19 +8,24 @@ class ReCaptcha
 {
     public function validate($attribute, $value, $parameters, $validator)
     {
-        $client = new Client;
-        $response = $client->post(
-            'https://www.google.com/recaptcha/api/siteverify',
-            [
-                'form_params' => [
-                    'secret'   => config('services.recaptcha.secret_key'),
-                    'response' => $value,
-                ],
-            ]
-        );
-
-        $body = json_decode((string) $response->getBody());
-        return $body->success;
+        try {
+            $client = new Client(['timeout' => 5.0, 'connect_timeout' => 3.0]);
+            $response = $client->post(
+                'https://www.google.com/recaptcha/api/siteverify',
+                [
+                    'form_params' => [
+                        'secret'   => config('services.recaptcha.secret_key'),
+                        'response' => $value,
+                    ],
+                ]
+            );
+            $body = json_decode((string) $response->getBody());
+            return isset($body->success) && $body->success === true;
+        } catch (\Throwable $e) {
+            report($e);
+            // Fail closed: if Google API is unreachable, reject the submission
+            return false;
+        }
     }
     public function rules()
     {

@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
 import { usePageMotion } from '../Composables/usePageMotion';
+import DOMPurify from 'dompurify';
 
 usePageMotion();
 
@@ -29,7 +30,12 @@ function convertMedia(content) {
                 <source src="${url}" type="video/mp4">
             </video>
         </div>`);
-    return content;
+    // Sanitize after media transformation — allow iframe/video for embedded content
+    return DOMPurify.sanitize(content, {
+        ADD_TAGS: ['iframe', 'video', 'source'],
+        ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'src', 'title', 'controls', 'type'],
+        ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto):|[^a-z]|[a-z+\-.]+(?:[^a-z+\-.]|$))/i,
+    });
 }
 </script>
 

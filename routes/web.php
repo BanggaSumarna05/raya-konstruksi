@@ -14,6 +14,11 @@ Route::get('/favicon.ico', fn () => response()->file(public_path('assets/img/fav
 Route::get('/storage/{path}', function (string $path) {
     abort_if(str_contains($path, '..'), 404);
 
+    // Whitelist allowed file extensions — prevents access to .php, .env, .json, etc.
+    $allowedExtensions = ['webp', 'jpg', 'jpeg', 'png', 'gif', 'svg', 'pdf', 'mp4', 'webm', 'ico'];
+    $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+    abort_unless(in_array($extension, $allowedExtensions, true), 403);
+
     $disk = Storage::disk('public');
 
     abort_unless($disk->exists($path), 404);

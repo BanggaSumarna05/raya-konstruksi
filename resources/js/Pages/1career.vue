@@ -3,6 +3,7 @@ import { computed, ref, onMounted, onUnmounted } from "vue";
 import { Head, Link, usePage } from "@inertiajs/vue3";
 import { usePageMotion } from "../Composables/usePageMotion";
 import { createTrackCarousel } from "../Composables/useTrackCarousel";
+import DOMPurify from 'dompurify';
 
 usePageMotion();
 
@@ -86,8 +87,9 @@ function jobDescription(job) {
         }
         html = doc.body.innerHTML;
     }
-    descCache.set(key, html);
-    return html;
+    const sanitized = DOMPurify.sanitize(html);
+    descCache.set(key, sanitized);
+    return sanitized;
 }
 
 const benefits = [

@@ -54,8 +54,11 @@ class ManageSettings extends Page implements HasForms
 
     public function save(): void
     {
+        $allowed = ['inquiry_recipient_email', 'contact_email'];
         foreach ($this->form->getState() as $key => $value) {
-            Setting::put($key, $value);
+            if (in_array($key, $allowed, true)) {
+                Setting::put($key, $value);
+            }
         }
 
         Notification::make()

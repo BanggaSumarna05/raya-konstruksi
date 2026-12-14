@@ -42,6 +42,7 @@ class BlogResource extends Resource
                     ->disk('public')
                     ->directory('blog-images')
                     ->visibility('public')
+                    ->maxSize(5120)
                     ->label('Thumbnail / Featured Image'),
                 Forms\Components\FileUpload::make('video')
                     ->disk('public')

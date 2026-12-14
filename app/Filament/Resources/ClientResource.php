@@ -37,6 +37,7 @@ class ClientResource extends Resource
                     ->disk('public')
                     ->directory('clients')
                     ->visibility('public')
+                    ->maxSize(2048)
                     ->label('Logo Klien'),
                 Forms\Components\TextInput::make('order')
                     ->numeric()

@@ -63,8 +63,11 @@ class ManageSocialLinks extends Page implements HasForms
 
     public function save(): void
     {
+        $allowed = ['instagram_url', 'threads_url', 'linkedin_url'];
         foreach ($this->form->getState() as $key => $value) {
-            Setting::put($key, $value);
+            if (in_array($key, $allowed, true)) {
+                Setting::put($key, $value);
+            }
         }
 
         Notification::make()

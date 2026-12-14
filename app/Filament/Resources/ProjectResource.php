@@ -69,6 +69,7 @@ class ProjectResource extends Resource
                             ->disk('public')
                             ->directory('projects')
                             ->visibility('public')
+                            ->maxSize(5120)
                             ->label('Foto Cover / Utama')
                             ->columnSpanFull(),
                         Forms\Components\FileUpload::make('gallery')
@@ -79,6 +80,7 @@ class ProjectResource extends Resource
                             ->multiple()
                             ->reorderable()
                             ->maxFiles(30)
+                            ->maxSize(5120)
                             ->label('Galeri Foto (bisa upload banyak sekaligus)')
                             ->helperText('Upload foto-foto dokumentasi proyek. Bisa drag & drop untuk urutkan.')
                             ->columnSpanFull(),

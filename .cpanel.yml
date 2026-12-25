@@ -4,7 +4,7 @@ deployment:
     - export DEPLOYPATH=/home/rayakonstruksi/public_html/raya-konstruksi
 
     # ── 1. Sync semua file kecuali .env (jangan timpa .env production) ──────
-    - /bin/rsync -a --exclude='.env' --exclude='node_modules' --exclude='.git' * $DEPLOYPATH/
+    - /bin/rsync -a --exclude='.env' --exclude='node_modules' --exclude='.git' --exclude='storage/app/backups' * $DEPLOYPATH/
 
     # ── 2. Install PHP dependencies (production only, skip dev) ─────────────
     - cd $DEPLOYPATH && /usr/local/bin/php -d allow_url_fopen=On /usr/local/bin/composer install --optimize-autoloader --no-dev --no-interaction --quiet

@@ -1,6 +1,6 @@
 <script setup>
-import { ref } from 'vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { ref, computed } from 'vue';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { usePageMotion } from '../Composables/usePageMotion';
 
 usePageMotion();
@@ -11,6 +11,9 @@ defineProps({
         default: () => []
     }
 });
+
+const page = usePage();
+const siteStats = computed(() => page.props.siteStats ?? { projectCount: 44, clientCount: 25 });
 
 const failedLogos = ref(new Set());
 
@@ -45,13 +48,13 @@ function logoOk(c, i) {
             <div class="row justify-content-center text-center gy-4">
                 <div class="col-6 col-md-3">
                     <div class="pi-stat">
-                        <div class="pi-num">20<sup>+</sup></div>
+                        <div class="pi-num">{{ siteStats.clientCount }}<sup>+</sup></div>
                         <div class="pi-label">Industry Clients</div>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
                     <div class="pi-stat">
-                        <div class="pi-num">50<sup>+</sup></div>
+                        <div class="pi-num">{{ siteStats.projectCount }}<sup>+</sup></div>
                         <div class="pi-label">Projects</div>
                     </div>
                 </div>

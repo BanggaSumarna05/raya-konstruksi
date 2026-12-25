@@ -4,8 +4,11 @@ namespace App\Providers;
 
 use App\Listeners\LogAuthenticationEvents;
 use App\Models\Blog;
+use App\Models\Career;
 use App\Models\Client;
+use App\Models\Office;
 use App\Models\Project;
+use App\Models\ThreadsPost;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Auth\Events\Login;
@@ -96,5 +99,27 @@ class AppServiceProvider extends ServiceProvider
         Client::saved($clearClientCaches);
         Client::deleted($clearClientCaches);
         Client::restored($clearClientCaches);
+
+        // Career: halaman careers
+        $clearCareerCaches = function () {
+            Cache::forget('career_list');
+            Cache::forget('career_linkedin_posts');
+        };
+        Career::saved($clearCareerCaches);
+        Career::deleted($clearCareerCaches);
+
+        // ThreadsPost: embed di halaman careers
+        $clearThreadsCaches = function () {
+            Cache::forget('career_threads_posts');
+        };
+        ThreadsPost::saved($clearThreadsCaches);
+        ThreadsPost::deleted($clearThreadsCaches);
+
+        // Office: halaman contact
+        $clearOfficeCaches = function () {
+            Cache::forget('contact_offices');
+        };
+        Office::saved($clearOfficeCaches);
+        Office::deleted($clearOfficeCaches);
     }
 }

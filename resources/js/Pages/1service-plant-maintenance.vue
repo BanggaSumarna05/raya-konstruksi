@@ -114,7 +114,7 @@ const comparisonRows = [
                 </div>
                 <div class="col-lg-6" data-rv data-rv-delay="100">
                     <div class="svc-img-wrap">
-                        <img src="/assets/img/refresh/wwd-plant.webp" alt="Plant Maintenance" class="svc-img" />
+                        <img src="/assets/img/page/whatwedo/Operation_Maintenance.webp" alt="Plant Maintenance" class="svc-img" />
                         <div class="svc-img-badge">
                             <i class="bi bi-shield-check-fill"></i>
                             <span>Zero Accident<br />Commitment</span>

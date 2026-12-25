@@ -106,7 +106,7 @@ const benefits = [
     <Head title="Careers" />
 
     <!-- ── Page Hero ── -->
-    <section class="page-hero" style="background-image: url('/assets/img/refresh/career-hero.jpg');">
+    <section class="page-hero" style="background-image: url('/assets/img/refresh/career-hero.webp');">
         <div class="page-hero-overlay"></div>
         <div class="container page-hero-body">
             <span class="section-eyebrow">Join Our Team</span>

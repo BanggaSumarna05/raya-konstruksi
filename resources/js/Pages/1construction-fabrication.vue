@@ -43,7 +43,7 @@ usePageMotion();
                 </div>
                 <div class="col-lg-6" data-rv data-rv-delay="100">
                     <div class="svc-img-wrap">
-                        <img src="/assets/img/refresh/who-intro.webp" alt="Construction & Fabrication" class="svc-img" width="1600" height="1067" />
+                        <img src="/assets/img/page/whatwedo/Fabrication_Construction.webp" alt="Construction & Fabrication" class="svc-img" width="1600" height="1067" />
                     </div>
                 </div>
             </div>
@@ -116,7 +116,7 @@ usePageMotion();
                              alt="Fabrication work" class="svc-card-bg-img" width="400" height="300" />
                         <div class="svc-card-img-overlay">
                             <span class="svc-card-img-label">Active Projects</span>
-                            <h4 class="svc-card-img-title">50+ Projects<br />Completed</h4>
+                            <h4 class="svc-card-img-title">{{ $page.props.siteStats?.projectCount ?? 44 }}+ Projects<br />Completed</h4>
                         </div>
                     </div>
                 </div>

@@ -39,6 +39,7 @@ export default defineConfig({
             output: {
                 manualChunks: {
                     'vue-vendor': ['vue', '@inertiajs/vue3'],
+                    'purify':     ['dompurify'],
                 },
             },
         },

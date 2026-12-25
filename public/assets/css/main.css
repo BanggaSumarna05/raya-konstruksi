@@ -3013,11 +3013,7 @@ li::marker {
     min-width: 100%;
     scroll-behavior: smooth;
 }
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    min-width: 150px;
-}
+    
 
 .year-header {
     background-color: #1f1f1f;
@@ -3566,7 +3562,7 @@ li::marker {
     align-items: center;
     justify-content: center;
     min-width: 44px;
-    background: var(--eerie);
+    background: var(--navy);
     color: var(--white);
     font-weight: 700;
     font-size: 13px;
@@ -3759,4 +3755,61 @@ li::marker {
 
 .footer img {
     aspect-ratio: attr(width) / attr(height);
+}
+
+/* ============================================================
+   CAREERS SECTION â€” height constraint override
+============================================================ */
+
+/* ============================================================
+   GLOBAL STATS STRIP — shared across all pages
+   Matches .pi-stat style from clients & partners page
+============================================================ */
+.site-stats-strip {
+    background: var(--navy);
+    padding: 48px 0;
+}
+.site-stats-inner {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0;
+    flex-wrap: wrap;
+}
+.site-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 48px;
+    border-right: 1px solid rgba(255,255,255,0.12);
+}
+.site-stat:last-child {
+    border-right: none;
+}
+.site-stat-num {
+    font-family: var(--font-head);
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1;
+}
+.site-stat-num sup {
+    font-size: 0.55em;
+    color: var(--tint);
+    font-weight: 900;
+}
+.site-stat-label {
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.65);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-top: 8px;
+}
+@media (max-width: 640px) {
+    .site-stat { padding: 16px 24px; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.12); }
+    .site-stat:last-child { border-bottom: none; }
+    .site-stats-inner { flex-direction: column; align-items: center; }
 }

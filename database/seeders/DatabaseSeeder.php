@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             OfficeSeeder::class,
             ProjectLocationSeeder::class,
             SettingSeeder::class,
+            ProjectList2026Seeder::class,
         ]);
     }
 }

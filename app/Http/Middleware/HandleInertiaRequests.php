@@ -2,8 +2,11 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Client;
+use App\Models\Project;
 use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -30,6 +33,13 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $stats = Cache::remember('site_stats', now()->addHours(6), function () {
+            return [
+                'projectCount' => Project::whereNotNull('slug')->count(),
+                'clientCount'  => Client::where('is_active', true)->count(),
+            ];
+        });
+
         return [
             ...parent::share($request),
             'auth' => [
@@ -37,10 +47,10 @@ class HandleInertiaRequests extends Middleware
             ],
             'social' => [
                 'instagram' => Setting::get('instagram_url', 'https://www.instagram.com/raya.konstruksi'),
-                'threads' => Setting::get('threads_url', 'https://www.threads.net/@raya.konstruksi'),
-                'linkedin' => Setting::get('linkedin_url', 'https://www.linkedin.com/company/rayakonstruksi/posts/?feedView=all'),
+                'threads'   => Setting::get('threads_url', 'https://www.threads.net/@raya.konstruksi'),
+                'linkedin'  => Setting::get('linkedin_url', 'https://www.linkedin.com/company/rayakonstruksi/posts/?feedView=all'),
             ],
-            // reCAPTCHA keys are shared via AppServiceProvider::boot()
+            'siteStats' => $stats,
         ];
     }
 }

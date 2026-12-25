@@ -119,7 +119,7 @@
         <div class="header">
             <h1>PT Raya Konstruksi Internasional</h1>
             <p>New Inquiry Submission</p>
-            <span class="badge">📩 New Message</span>
+            <span class="badge"> New Message</span>
         </div>
 
         <!-- Body -->

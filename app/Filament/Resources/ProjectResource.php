@@ -56,6 +56,14 @@ class ProjectResource extends Resource
                             ->maxLength(255)
                             ->label('Jenis Service')
                             ->placeholder('Contoh: Construction & Fabrication'),
+                        Forms\Components\Select::make('status')
+                            ->label('Status')
+                            ->options([
+                                'on_going'  => 'On Going',
+                                'completed' => 'Completed',
+                            ])
+                            ->nullable()
+                            ->placeholder('— Pilih status —'),
                         Forms\Components\Textarea::make('description')
                             ->rows(4)
                             ->label('Deskripsi Proyek')
@@ -108,6 +116,17 @@ class ProjectResource extends Resource
                 Tables\Columns\TextColumn::make('service_type')
                     ->searchable()
                     ->label('Jenis Service'),
+                Tables\Columns\BadgeColumn::make('status')
+                    ->label('Status')
+                    ->formatStateUsing(fn ($state) => match($state) {
+                        'on_going'  => 'On Going',
+                        'completed' => 'Completed',
+                        default     => '—',
+                    })
+                    ->colors([
+                        'success' => 'completed',
+                        'warning' => 'on_going',
+                    ]),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime('d M Y')
                     ->sortable()

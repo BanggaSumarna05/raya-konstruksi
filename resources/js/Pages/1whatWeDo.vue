@@ -8,7 +8,7 @@ const services = [
     {
         id: "construction",
         title: "Fabrication &\nConstruction",
-        img: "/assets/img/refresh/wwd-construction.webp",
+        img: "/assets/img/page/whatwedo/Fabrication_Construction.webp",
         route: "constructionFabrication",
         desc: "Our team of skilled engineers and workers collaborate to bring your visions to life across a range of disciplines.",
         items: [
@@ -21,7 +21,7 @@ const services = [
     {
         id: "catalyst-loading",
         title: "Catalyst\nHandling",
-        img: "/assets/img/cover-catalyst.webp",
+        img: "/assets/img/page/whatwedo/Catalyst.webp",
         route: "catalyst-loading",
         desc: "As catalyst play a pivotal role in accelerating industrial processes, we address the critical challenges of loading and unloading these compounds within reactors.",
         items: [
@@ -36,7 +36,7 @@ const services = [
     {
         id: "plant-maintenance",
         title: "Operation &\nMaintenance",
-        img: "/assets/img/refresh/wwd-plant.webp",
+        img: "/assets/img/page/whatwedo/Operation_Maintenance.webp",
         route: "plantMaintenance",
         desc: "Driven by an unwavering commitment to client satisfaction, our skilled and dedicated team consistently delivers exceptional results.",
         items: [
@@ -54,7 +54,7 @@ const services = [
     {
         id: "civil",
         title: "Civil &\n Infrastructure",
-        img: "/assets/img/cover-soil.webp",
+        img: "/assets/img/page/whatwedo/Civil_Infrastructure.webp",
         route: "portfolio",
         desc: "We deliver comprehensive civil construction and roadwork services to support industrial and infrastructure development projects. Our experienced team ensures precision, safety, and quality at every stage, from design, groundwork, and structural concrete to final pavement finishing.",
         items: [
@@ -76,7 +76,7 @@ const services = [
     <Head title="What We Do" />
 
     <!-- ── Page Hero ── -->
-    <section class="page-hero" style="background-image: url('/assets/img/refresh/wwd-construction.webp');">
+    <section class="page-hero" style="background-image: url('/assets/img/page/whatwedo/hero-whatwedo.webp');">
         <div class="page-hero-overlay"></div>
         <div class="container page-hero-body">
             <span class="section-eyebrow">Our Services</span>
@@ -158,10 +158,10 @@ const services = [
 .service-img-wrap { position: relative; }
 .service-img-accent {
     position: absolute;
-    left: -14px; top: -14px;
-    width: 80px; height: 80px;
-    background: var(--tint);
-    border-radius: 10px;
+    left: -10px; top: -10px;
+    width: 40px; height: 40px;
+    background: var(--navy);
+    border-radius: 8px;
     z-index: 0;
 }
 .service-img {

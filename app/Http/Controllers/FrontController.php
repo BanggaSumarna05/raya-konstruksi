@@ -666,8 +666,11 @@ class FrontController extends Controller
         );
         $blogs->each(fn (Blog $blog) => $this->dropMissingBlogImage($blog));
         $projects = Cache::remember('home_projects', now()->addHours(2), fn () =>
-            Project::all()
-                ->filter(fn ($p) => filled($p->slug))
+            Project::query()
+                ->select(['id', 'title', 'slug', 'client', 'duration', 'location', 'service_type', 'image', 'created_at'])
+                ->whereNotNull('slug')
+                ->orderBy('created_at', 'desc')
+                ->get()
                 ->sortByDesc(fn ($p) => $p->started_at?->timestamp ?? $p->created_at->timestamp)
                 ->take(8)
                 ->values()
@@ -701,8 +704,11 @@ class FrontController extends Controller
     {
         $clients = $this->getStaticClients();
         $projects = Cache::remember('who_we_are_projects', now()->addHours(2), fn () =>
-            Project::all()
-                ->filter(fn ($p) => filled($p->slug))
+            Project::query()
+                ->select(['id', 'title', 'slug', 'client', 'location', 'service_type', 'image', 'created_at', 'duration'])
+                ->whereNotNull('slug')
+                ->orderBy('created_at', 'desc')
+                ->get()
                 ->sortByDesc(fn ($p) => $p->started_at?->timestamp ?? $p->created_at->timestamp)
                 ->take(3)
                 ->values()
@@ -751,9 +757,11 @@ class FrontController extends Controller
 
     public function contactUs()
     {
-        $offices = Office::where('is_active', true)
-            ->orderBy('order')
-            ->get();
+        $offices = Cache::remember('contact_offices', now()->addHours(6), fn () =>
+            Office::where('is_active', true)
+                ->orderBy('order')
+                ->get(['id', 'name', 'icon', 'address', 'phone', 'maps_url', 'embed_url'])
+        );
         SEOMeta::setDescription('Contact PT Raya Konstruksi Internasional in South Jakarta for construction, fabrication, catalyst handling, and plant maintenance inquiries.');
         SEOMeta::addKeyword($this->keywords);
         return Inertia::render('1contact', [
@@ -763,15 +771,22 @@ class FrontController extends Controller
 
     public function career()
     {
-        $careers = Career::where('is_active', true)
-            ->orderBy('order')
-            ->get()
-            ->map(fn (Career $career) => [
-                ...$career->toArray(),
-                'description' => $career->description
-                    ? Str::sanitizeHtml($career->description)
-                    : $career->description,
-            ]);
+        $careers = Cache::remember('career_list', now()->addHours(1), fn () =>
+            Career::where('is_active', true)
+                ->orderBy('order')
+                ->get(['id', 'title', 'location', 'employment_type', 'description', 'order'])
+                ->map(fn (Career $career) => [
+                    'id'              => $career->id,
+                    'title'           => $career->title,
+                    'location'        => $career->location,
+                    'employment_type' => $career->employment_type,
+                    'order'           => $career->order,
+                    'description'     => $career->description
+                        ? Str::sanitizeHtml($career->description)
+                        : $career->description,
+                ])
+                ->values()
+        );
 
         $linkedinPosts = Cache::remember('career_linkedin_posts', now()->addHours(1), fn () =>
             LinkedinPost::where('is_active', true)
@@ -784,17 +799,24 @@ class FrontController extends Controller
                 ->values()
         );
 
+        $threadsPosts = Cache::remember('career_threads_posts', now()->addHours(1), fn () =>
+            ThreadsPost::where('is_active', true)
+                ->orderBy('order')
+                ->get(['id', 'url'])
+                ->map(fn (ThreadsPost $post) => [
+                    'id'   => $post->id,
+                    'url'  => $post->post_url,
+                    'embed' => $post->embed_url,
+                ])
+                ->values()
+        );
+
         SEOMeta::setDescription('Build your career with Raya Konstruksi. Explore current openings for engineers, technicians, and specialists across Indonesia.');
         SEOMeta::addKeyword($this->keywords);
         return Inertia::render('1career', [
-            'careers' => $careers,
+            'careers'      => $careers,
             'linkedinPosts' => $linkedinPosts,
-            'threadsPosts' => ThreadsPost::where('is_active', true)->orderBy('order')->get()
-                ->map(fn (ThreadsPost $post) => [
-                    'id' => $post->id,
-                    'url' => $post->post_url,
-                    'embed' => $post->embed_url,
-                ]),
+            'threadsPosts'  => $threadsPosts,
         ]);
     }
 
@@ -846,6 +868,7 @@ class FrontController extends Controller
                     'id' => $post->id,
                     'url' => $post->post_url,
                     'embed' => $post->embed_url,
+                    'caption' => $post->title,
                 ]),
         ]);
     }
@@ -921,8 +944,11 @@ class FrontController extends Controller
         SEOMeta::addKeyword($this->keywords);
 
         $projects = Cache::remember('portfolio_projects', now()->addHours(6), fn () =>
-            Project::all()
-                ->filter(fn ($p) => filled($p->slug))
+            Project::query()
+                ->select(['id', 'title', 'slug', 'client', 'duration', 'location', 'service_type', 'status', 'image', 'gallery', 'created_at'])
+                ->whereNotNull('slug')
+                ->orderBy('created_at', 'desc')
+                ->get()
                 ->sortByDesc(fn ($p) => $p->started_at?->timestamp ?? $p->created_at->timestamp)
                 ->values()
                 ->map(fn ($p) => [
@@ -933,13 +959,14 @@ class FrontController extends Controller
                 'duration'     => $p->duration,
                 'location'     => $p->location,
                 'service_type' => $p->service_type,
+                'status'       => $p->status,
                 'image'        => $p->image_url,
                 'has_gallery'  => !empty($p->gallery),
             ])
         );
 
         return Inertia::render('1portfolio', [
-            'projects' => $projects
+            'projects' => $projects,
         ]);
     }
 
@@ -970,13 +997,6 @@ class FrontController extends Controller
     {
         return response()->file(public_path('assets/pdf/Raya_-_Soil.pdf'));
     }
-
-
-
-
-
-
-
 
     #
     public function aboutUs()

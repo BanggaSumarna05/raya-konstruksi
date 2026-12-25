@@ -15,6 +15,7 @@ class Project extends Model
         'duration',
         'location',
         'service_type',
+        'status',
         'image',
         'description',
         'gallery',

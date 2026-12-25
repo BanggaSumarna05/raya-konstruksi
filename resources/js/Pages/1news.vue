@@ -85,8 +85,8 @@ const loadMore = () => {
         </div>
     </section>
 
-    <!-- ── News Grid ── -->
-    <section class="news-list-section">
+    <!-- ── News Grid (hidden) ── -->
+    <section class="news-list-section" style="display:none">
         <div class="news-section-header">
             <div>
                 <span class="section-eyebrow">Project Updates</span>
@@ -124,60 +124,54 @@ const loadMore = () => {
     <!-- ── Instagram ── -->
     <section class="ig-section">
         <div class="container">
-            <div class="ig-layout">
-                <div class="ig-intro" data-rv>
-                    <span class="ig-eyebrow"><span class="ig-eyebrow-bar" aria-hidden="true"></span>Our Social Media</span>
-                    <i class="bi bi-instagram ig-mark" aria-hidden="true"></i>
-                    <h2 class="ig-heading">Follow Our Journey on<br><span>Instagram</span></h2>
-                    <p class="ig-lead">
-                        Get the latest updates, project highlights, and behind-the-scenes moments from Raya Konstruksi.
-                    </p>
-                    <a :href="instagramUrl" target="_blank" rel="noopener noreferrer" class="ig-cta">
-                        <i class="bi bi-instagram" aria-hidden="true"></i>
-                        Follow Us on Instagram
-                        <span class="ig-cta-arrow"><i class="bi bi-arrow-right" aria-hidden="true"></i></span>
-                    </a>
+
+            <!-- Header -->
+            <div class="ig-section-head" data-rv>
+                <div class="ig-section-head-left">
+                    <span class="ig-eyebrow"><span class="ig-eyebrow-bar" aria-hidden="true"></span>Instagram</span>
+                    <h2 class="ig-heading">Stay Updated with<br>Our Latest <span>Instagram Posts</span></h2>
+                    <p class="ig-lead">Get the latest updates, project highlights, and behind-the-scenes moments from Raya Konstruksi.</p>
                 </div>
+                <a :href="instagramUrl" target="_blank" rel="noopener noreferrer" class="ig-view-btn">
+                    View Instagram
+                    <span class="ig-view-btn-arrow"><i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+                </a>
+            </div>
 
-                <div v-if="instagramPosts.length" class="ig-stage" data-rv>
-                    <div class="ig-head">
-                        <div class="ig-profile">
-                            <span class="ig-avatar">
-                                <img src="/assets/img/logo-raya-polos.webp" alt="Raya Konstruksi">
-                            </span>
-                            <div class="ig-profile-meta">
-                                <span class="ig-name">
-                                    {{ instagramHandle.replace('@', '') }}
-                                    <i class="bi bi-patch-check-fill" aria-label="Verified"></i>
-                                </span>
-                                <span class="ig-sub">Instagram</span>
-                            </div>
-                        </div>
-                        <a :href="instagramUrl" target="_blank" rel="noopener noreferrer" class="ig-follow-btn">
-                            <i class="bi bi-instagram" aria-hidden="true"></i> Follow
-                        </a>
-                    </div>
+            <!-- Carousel Wrapper -->
+            <div v-if="instagramPosts.length" class="ig-carousel-wrap" data-rv>
+                <button type="button" class="ig-nav ig-nav-prev" @click="igCarousel.scroll(-1)" aria-label="Previous posts">
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="ig-nav ig-nav-next" @click="igCarousel.scroll(1)" aria-label="Next posts">
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </button>
 
-                    <div class="ig-carousel">
-                        <button type="button" class="ig-nav" @click="igCarousel.scroll(1)" aria-label="Next posts">
-                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                        </button>
-                        <div ref="igTrack" class="ig-track" @scroll="igCarousel.update">
-                            <div v-for="post in instagramPosts" :key="post.id" class="ig-post">
+                <div ref="igTrack" class="ig-track" @scroll="igCarousel.update">
+                    <div v-for="post in instagramPosts" :key="post.id" class="ig-post">
+                        <div class="ig-post-inner">
+                            <div class="ig-post-embed">
                                 <iframe :src="post.embed" title="Instagram post"
-                                    width="100%" height="540" frameborder="0" loading="lazy"
+                                    frameborder="0" scrolling="no" loading="lazy"
                                     allowfullscreen></iframe>
                             </div>
+                            <div class="ig-post-footer">
+                                <p class="ig-post-caption">{{ post.caption || '' }}</p>
+                                <a :href="post.url" target="_blank" rel="noopener noreferrer" class="ig-post-open">
+                                    <i class="bi bi-instagram"></i> Open
+                                </a>
+                            </div>
                         </div>
                     </div>
+                </div>
 
-                    <div v-if="igPageCount > 1" class="ig-dots">
-                        <button v-for="n in igPageCount" :key="n" type="button" class="ig-dot"
-                            :class="{ 'is-active': igPage === n - 1 }" :aria-label="'Go to page ' + n"
-                            @click="igCarousel.go(n - 1)"></button>
-                    </div>
+                <div class="ig-dots">
+                    <button v-for="n in igPageCount" :key="n" type="button" class="ig-dot"
+                        :class="{ 'is-active': igPage === n - 1 }" :aria-label="'Go to page ' + n"
+                        @click="igCarousel.go(n - 1)"></button>
                 </div>
             </div>
+
         </div>
     </section>
 </template>
@@ -238,223 +232,248 @@ const loadMore = () => {
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { display: inline-block; animation: spin 1s linear infinite; }
 
-/* ── Instagram Section ── */
+/* ══════════════════════════════════════════
+   Instagram Section — matches homepage News card style
+   ══════════════════════════════════════════ */
 .ig-section {
-    padding: 96px 0;
-    background: var(--paper);
-    border-top: 1px solid var(--border);
+    padding: 80px 0 100px;
+    background: var(--off, #F7F8FA);
     overflow: hidden;
+    position: relative;
+}
+.ig-section::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: var(--border, #D9DDE5);
 }
 
-.ig-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
-    gap: clamp(32px, 5vw, 72px);
-    align-items: center;
+/* ── Section Header ── */
+.ig-section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
 }
+.ig-section-head-left { max-width: 600px; }
 
 .ig-eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     font-family: "Figtree", sans-serif;
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 800;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--eerie);
+    color: var(--navy, #2B4184);
+    margin-bottom: 14px;
 }
 .ig-eyebrow-bar {
-    width: 38px;
-    height: 6px;
+    width: 24px;
+    height: 3px;
     border-radius: 999px;
-    background: #f28c28;
-}
-
-.ig-mark {
-    display: block;
-    margin: 28px 0 20px;
-    font-size: 56px;
-    line-height: 1;
-    color: #0b1220;
+    background: var(--navy, #2B4184);
+    flex: none;
 }
 
 .ig-heading {
-    margin: 0 0 18px;
+    margin: 0 0 14px;
     font-family: "Figtree", sans-serif;
-    font-size: clamp(32px, 4vw, 52px);
+    font-size: clamp(28px, 3.6vw, 48px);
     font-weight: 800;
     line-height: 1.08;
-    letter-spacing: -0.01em;
-    color: #0b2a5b;
+    letter-spacing: -0.02em;
+    color: var(--eerie, #1E1E1E);
 }
-.ig-heading span { color: #b45309; }
+.ig-heading span { color: var(--navy, #2B4184); }
 
 .ig-lead {
-    max-width: 400px;
-    margin: 0 0 30px;
-    font-size: 16px;
+    margin: 0;
+    font-size: 15px;
     line-height: 1.65;
-    color: var(--muted);
+    color: var(--muted, #687080);
+    max-width: 480px;
 }
 
-.ig-cta {
+/* "View Instagram" button — matches "View All Updates" */
+.ig-view-btn {
     display: inline-flex;
     align-items: center;
-    gap: 12px;
-    padding: 13px 14px 13px 24px;
-    background: #0b2a5b;
-    border: 1px solid #f0a24b;
-    border-radius: 999px;
-    text-decoration: none;
+    gap: 14px;
+    padding: 12px 12px 12px 24px;
+    height: 52px;
+    border-radius: 9999px;
+    border: 1px solid var(--border, #D9DDE5);
+    background: var(--paper, #fff);
     font-family: "Figtree", sans-serif;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
-    color: #fff;
-    box-shadow: 0 10px 24px rgba(11, 42, 91, 0.22);
-    transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    color: var(--eerie, #1E1E1E);
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    align-self: flex-end;
+    transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
 }
-.ig-cta:hover {
-    background: #0a2350;
+.ig-view-btn:hover {
+    background: var(--navy, #2B4184);
     color: #fff;
+    border-color: var(--navy, #2B4184);
     transform: translateY(-2px);
-    box-shadow: 0 14px 30px rgba(11, 42, 91, 0.3);
+    box-shadow: 0 8px 24px rgba(43,65,132,0.22);
 }
-.ig-cta > i { font-size: 17px; }
-.ig-cta-arrow {
+.ig-view-btn-arrow {
     width: 30px;
     height: 30px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 50%;
-    font-size: 12px;
-    color: #fff;
+    background: var(--off, #F7F8FA);
+    font-size: 13px;
+    transition: background 0.22s ease;
 }
+.ig-view-btn:hover .ig-view-btn-arrow { background: rgba(255,255,255,0.18); }
 
-.ig-stage {
+/* ── Carousel Wrapper ── */
+.ig-carousel-wrap {
     position: relative;
-    padding: 18px;
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    box-shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
-}
-
-.ig-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 2px 2px 16px;
-}
-.ig-profile { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.ig-avatar {
-    width: 48px;
-    height: 48px;
-    flex: 0 0 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    border-radius: 50%;
-    background: #0b2a5b;
-}
-.ig-avatar img {
-    width: 62%;
-    height: auto;
-    filter: brightness(0) invert(1);
-    opacity: 0.95;
-}
-.ig-profile-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.ig-name {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-family: "Figtree", sans-serif;
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--eerie);
-}
-.ig-name i { font-size: 14px; color: #1d9bf0; }
-.ig-sub { font-size: 13px; color: var(--muted); }
-
-.ig-follow-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    gap: 8px;
-    padding: 10px 18px;
-    background: #0f1115;
-    border-radius: 999px;
-    text-decoration: none;
-    font-family: "Figtree", sans-serif;
-    font-size: 14px;
-    font-weight: 700;
-    color: #fff;
-    flex-shrink: 0;
-    transition: background 0.2s ease;
-}
-.ig-follow-btn:hover { background: #262a31; color: #fff; }
-
-.ig-carousel { position: relative; }
-
-.ig-track {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: calc((100% - 14px) / 2);
-    gap: 14px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-}
-.ig-track::-webkit-scrollbar { display: none; }
-
-.ig-post {
-    min-width: 0;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    background: #fff;
-    box-shadow: var(--shadow-sm);
-    scroll-snap-align: start;
-}
-.ig-post iframe {
-    display: block;
-    width: 100%;
-    border: 0;
-    background: #fff;
 }
 
 .ig-nav {
     position: absolute;
     top: 50%;
-    right: -22px;
     transform: translateY(-50%);
-    z-index: 3;
-    width: 44px;
-    height: 44px;
+    z-index: 4;
+    width: 46px;
+    height: 46px;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border, #D9DDE5);
     border-radius: 50%;
-    background: #fff;
-    color: var(--eerie);
-    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+    background: var(--paper, #fff);
+    color: var(--eerie, #1E1E1E);
+    box-shadow: 0 4px 16px rgba(43,65,132,0.1);
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
-.ig-nav:hover { background: #f8fafc; transform: translateY(-50%) scale(1.04); }
+.ig-nav-prev { left: -23px; }
+.ig-nav-next { right: -23px; }
+.ig-nav:hover {
+    background: var(--navy, #2B4184);
+    border-color: var(--navy, #2B4184);
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(43,65,132,0.25);
+    transform: translateY(-50%) scale(1.06);
+}
 
+/* ── Track ── */
+.ig-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 32px) / 3);
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding: 8px 2px 16px;
+}
+.ig-track::-webkit-scrollbar { display: none; }
+
+/* ── Post Card ── */
+.ig-post {
+    scroll-snap-align: start;
+    min-width: 0;
+}
+.ig-post-inner {
+    background: var(--paper, #fff);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--border, #D9DDE5);
+    box-shadow: 0 4px 20px rgba(43,65,132,0.07);
+    transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+.ig-post-inner:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 48px rgba(43,65,132,0.13);
+}
+
+.ig-post-embed {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: var(--off, #F7F8FA);
+}
+.ig-post-embed iframe {
+    display: block;
+    width: 1px;
+    min-width: 100%;
+    height: 600px;
+    border: 0;
+    background: var(--off, #F7F8FA);
+}
+
+/* Footer row inside each card */
+.ig-post-footer {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px 16px;
+    border-top: 1px solid var(--border, #D9DDE5);
+}
+
+.ig-post-caption {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--muted, #687080);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+    min-width: 0;
+}
+
+.ig-post-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--off, #F7F8FA);
+    border: 1px solid var(--border, #D9DDE5);
+    font-family: "Figtree", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--eerie, #1E1E1E);
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.ig-post-open:hover {
+    background: var(--navy, #2B4184);
+    color: #fff;
+    border-color: var(--navy, #2B4184);
+}
+
+/* ── Dots ── */
 .ig-dots {
     display: flex;
     justify-content: center;
     gap: 0;
-    margin-top: 12px;
+    margin-top: 8px;
 }
 .ig-dot {
     position: relative;
@@ -474,23 +493,29 @@ const loadMore = () => {
     height: 8px;
     margin: -4px 0 0 -4px;
     border-radius: 50%;
-    background: #cdd3dd;
+    background: var(--tint, #CAD0E0);
     transition: background 0.2s ease, transform 0.2s ease;
 }
-.ig-dot.is-active::before { background: #0b2a5b; transform: scale(1.15); }
-
-@media (max-width: 991px) {
-    .ig-layout { grid-template-columns: minmax(0, 1fr); }
-    .ig-stage { margin-top: 40px; }
-    .ig-nav { right: 4px; }
+.ig-dot.is-active::before {
+    background: var(--navy, #2B4184);
+    transform: scale(1.2);
 }
 
+/* ── Responsive ── */
+@media (max-width: 1199px) {
+    .ig-track { grid-auto-columns: calc((100% - 16px) / 2); }
+}
+@media (max-width: 991px) {
+    .ig-nav-prev { left: 4px; }
+    .ig-nav-next { right: 4px; }
+}
+@media (max-width: 767px) {
+    .ig-section { padding: 60px 0 72px; }
+    .ig-section-head { flex-direction: column; align-items: flex-start; }
+    .ig-track { grid-auto-columns: calc((100% - 16px) / 2); }
+}
 @media (max-width: 575px) {
-    .ig-section { padding: 64px 0; }
-    .ig-mark { font-size: 44px; margin: 22px 0 16px; }
-    .ig-stage { padding: 12px; }
     .ig-track { grid-auto-columns: 86%; }
-    .ig-follow-btn { padding: 9px 14px; font-size: 13px; }
-    .ig-avatar { width: 42px; height: 42px; flex-basis: 42px; }
+    .ig-view-btn { width: 100%; justify-content: center; }
 }
 </style>

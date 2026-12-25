@@ -2,7 +2,7 @@
     <div class="rk-footer__inner">
         <div class="rk-footer__brand">
             <a href="{{ route('index') }}" class="rk-footer__logo" aria-label="PT Raya Konstruksi Internasional">
-                <img src="{{ asset('assets/img/logo-raya-polos.webp') }}"
+                <img src="/assets/img/logo-raya-polos.webp"
                     alt="PT Raya Konstruksi Internasional" width="200" height="57" loading="lazy"
                     decoding="async">
             </a>
@@ -46,21 +46,23 @@
             <div class="rk-footer__col rk-footer__col--contact">
                 <p class="rk-footer__col-title">Contact</p>
                 <ul aria-label="Contact">
+                     <li><a href="mailto:marketing@rayakonstruksi.com">marketing@<wbr>rayakonstruksi.com</a></li>                
                     <li>
+                        <p class="rk-footer__col-title">Address</p>
                         <a href="{{ route('contactUs') }}" class="rk-footer__address">
-                            Talavera Office Park,<br>
-                            15th&nbsp;Floor<br>
-                            Jl. TB Simatupang No. 23, South Jakarta
+                            Talavera Office Park, 15th&nbsp;Floor<br>
+                            Jl. TB Simatupang No.&nbsp;23, RT&nbsp;3/RW&nbsp;1,<br>
+                            Cilandak Barat, Kec.&nbsp;Cilandak,<br>
+                            Jakarta Selatan 12430
                         </a>
                     </li>
-                    <li><a href="mailto:marketing@rayakonstruksi.com">marketing@<wbr>rayakonstruksi.com</a></li>
-                    <li><a href="{{ route('contactUs') }}">Contact Us</a></li>
+                   
                 </ul>
             </div>
         </nav>
 
         <div class="rk-footer__bottom">
-            <p class="rk-footer__copyright">&copy; {{ date('Y') }} PT Raya Konstruksi.</p>
+            <p class="rk-footer__copyright">&copy; {{ date('Y') }} PT Raya Konstruksi Internasional.</p>
             <div class="rk-footer__legal">
                 <span>Privacy Policy</span>
                 <span>Terms &amp; Conditions</span>
@@ -69,7 +71,7 @@
                 @php
                     $instagramUrl = \App\Models\Setting::get('instagram_url', 'https://www.instagram.com/raya.konstruksi');
                     $threadsUrl = \App\Models\Setting::get('threads_url', 'https://www.threads.net/@raya.konstruksi');
-                    $linkedinUrl = \App\Models\Setting::get('linkedin_url', 'https://www.linkedin.com/company/rayakonstruksi/posts/?feedView=all');
+                    $linkedinUrl = \App\Models\Setting::get('linkedin_url', 'https://www.linkedin.com/company/raya.konstruksi/posts/?feedView=all');
                 @endphp
                 <a href="{{ $instagramUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
                     <i class="bi bi-instagram" aria-hidden="true"></i>

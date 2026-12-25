@@ -1,271 +1,577 @@
 <script setup>
-import { Head, Link } from '@inertiajs/vue3';
+import { ref, computed } from 'vue';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { usePageMotion } from '../Composables/usePageMotion';
 
 usePageMotion();
 
-defineProps({
-    projects: { type: Array, required: true }
+const props = defineProps({
+    projects:    { type: Array,  required: true },
 });
 
-const getImageUrl = (imagePath) => {
-    if (!imagePath) return '/assets/img/refresh/portfolio-hero.webp';
-    if (imagePath.startsWith('/') || imagePath.startsWith('http')) return imagePath;
-    return `/storage/${imagePath}`;
+/* ── Stats ── */
+const page = usePage();
+const siteStats    = computed(() => page.props.siteStats ?? { projectCount: 44, clientCount: 25 });
+const totalProjects = computed(() => props.projects.length);
+
+/* ── Filter tabs ── */
+const SERVICE_TABS = [
+    { label: 'All Projects',               value: '' },
+    { label: 'Fabrication & Construction', value: 'Fabrication & Construction' },
+    { label: 'Operation & Maintenance',    value: 'Operation & Maintenance' },
+    { label: 'Civil & Road Works',         value: 'Civil & Road Works' },
+    { label: 'Catalyst Handling',          value: 'Catalyst Handling' },
+];
+
+const activeTab    = ref('');
+const searchQuery  = ref('');
+const PAGE_SIZE    = 9;
+const visibleCount = ref(PAGE_SIZE);
+
+const filtered = computed(() => {
+    let list = props.projects;
+    if (activeTab.value) {
+        list = list.filter(p => p.service_type === activeTab.value);
+    }
+    const q = searchQuery.value.trim().toLowerCase();
+    if (q) {
+        list = list.filter(p =>
+            p.title?.toLowerCase().includes(q) ||
+            p.client?.toLowerCase().includes(q) ||
+            p.location?.toLowerCase().includes(q)
+        );
+    }
+    return list;
+});
+
+const visible  = computed(() => filtered.value.slice(0, visibleCount.value));
+const hasMore  = computed(() => visibleCount.value < filtered.value.length);
+
+function loadMore() { visibleCount.value += PAGE_SIZE; }
+function setTab(val) { activeTab.value = val; visibleCount.value = PAGE_SIZE; }
+
+/* ── Helpers ── */
+const FALLBACK = '/assets/img/refresh/portfolio-hero.webp';
+
+function imgUrl(p) {
+    return p.image || FALLBACK;
+}
+
+const BADGE_COLORS = {
+    'Fabrication & Construction': '#1a3a6b',
+    'Operation & Maintenance':    '#14532d',
+    'Civil & Road Works':         '#7c2d12',
+    'Catalyst Handling':          '#581c87',
 };
+
+function badgeColor(type) {
+    return BADGE_COLORS[type] ?? '#1a3a6b';
+}
+
+function shortType(type) {
+    const map = {
+        'Fabrication & Construction': 'Fabrication',
+        'Operation & Maintenance':    'Maintenance',
+        'Civil & Road Works':         'Civil Works',
+        'Catalyst Handling':          'Catalyst',
+    };
+    return map[type] ?? type;
+}
+
+function yearFromDuration(duration) {
+    if (!duration) return null;
+    const m = duration.match(/\d{4}/);
+    return m ? m[0] : null;
+}
 </script>
 
 <template>
-    <Head title="Our Projects & Portfolio" />
+    <Head title="Our Projects &amp; Portfolio" />
 
-    <!-- ── Page Hero ── -->
-    <section class="page-hero" style="background-image: url('/assets/img/refresh/portfolio-hero.webp');">
-        <div class="page-hero-overlay"></div>
-        <div class="container page-hero-body">
+    <!-- ══════════════════════════════════════════
+         HERO — reuses global .page-hero classes
+    ══════════════════════════════════════════ -->
+    <section
+        class="page-hero pf-hero-ext"
+        style="background-image: url('/assets/img/refresh/const-hero.webp');"
+    >
+        <div class="page-hero-overlay pf-hero-overlay-ext"></div>
+
+        <div class="container page-hero-body pf-hero-body-ext">
             <span class="section-eyebrow">Portfolio</span>
             <h1 class="page-hero-title">Our Projects</h1>
             <p class="page-hero-sub">
-                A track record of excellence in construction, fabrication, and maintenance
-                across major industrial sectors in Indonesia.
+                Delivering engineering excellence through every project.
             </p>
+        </div>
+
+        <!-- Stats strip — anchored to bottom of hero -->
+        <div class="pf-stats-strip site-stats-strip">
+            <div class="container site-stats-inner">
+                <div class="site-stat">
+                    <div class="site-stat-num">{{ totalProjects }}<sup>+</sup></div>
+                    <div class="site-stat-label">Projects</div>
+                </div>
+                <div class="site-stat">
+                    <div class="site-stat-num">{{ siteStats.clientCount }}<sup>+</sup></div>
+                    <div class="site-stat-label">Clients</div>
+                </div>
+                <div class="site-stat">
+                    <div class="site-stat-num">5<sup>+</sup></div>
+                    <div class="site-stat-label">Industries</div>
+                </div>
+            </div>
         </div>
     </section>
 
-    <!-- ── Portfolio Grid ── -->
-    <section class="portfolio-grid-section" aria-label="Project portfolio">
-        <h2 class="visually-hidden">Project Portfolio</h2>
-        <!-- Grid -->
-        <div class="portfolio-grid">
-            <a
-                v-for="(project, index) in projects"
-                :key="index"
-                :href="project.slug ? route('projectDetail', project.slug) : '#'"
-                class="pf-card"
-            >
-                <!-- Background photo -->
-                <div
-                    class="pf-card-bg"
-                    :style="{
-                        backgroundImage: `url('${getImageUrl(project.image)}')`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center'
-                    }"
-                ></div>
+    <!-- ══════════════════════════════════════════
+         FILTER + GRID
+    ══════════════════════════════════════════ -->
+    <section class="pf-section">
 
-                <!-- Dark gradient overlay -->
-                <div class="pf-overlay"></div>
-
-                <!-- Content -->
-                <div class="pf-content">
-                    <span class="pf-badge">{{ project.service_type }}</span>
-                    <h3 class="pf-title">{{ project.title }}</h3>
-
-                    <!-- Slide-up meta on hover -->
-                    <div class="pf-meta">
-                        <div v-if="project.location" class="pf-meta-row">
-                            <i class="bi bi-geo-alt-fill"></i>
-                            <span>{{ project.location }}</span>
-                        </div>
-                        <div v-if="project.client" class="pf-meta-row">
-                            <i class="bi bi-building"></i>
-                            <span>{{ project.client }}</span>
-                        </div>
-                        <div v-if="project.duration" class="pf-meta-row">
-                            <i class="bi bi-calendar3"></i>
-                            <span>{{ project.duration }}</span>
-                        </div>
-                    </div>
-
-                    <span class="pf-cta">
-                        View Details
-                        <i class="bi bi-arrow-right"></i>
-                    </span>
+        <!-- Sticky controls bar -->
+        <div class="pf-controls-wrap">
+            <div class="container pf-controls">
+                <div class="pf-search-wrap">
+                    <i class="bi bi-search pf-search-icon"></i>
+                    <input
+                        v-model="searchQuery"
+                        type="text"
+                        placeholder="Search projects..."
+                        class="pf-search"
+                        @input="visibleCount = PAGE_SIZE"
+                    />
                 </div>
 
-                <!-- Accent border bottom sweep -->
-                <div class="pf-border"></div>
-            </a>
+                <div class="pf-tabs" role="tablist">
+                    <button
+                        v-for="tab in SERVICE_TABS"
+                        :key="tab.value"
+                        role="tab"
+                        class="pf-tab"
+                        :class="{ 'pf-tab--active': activeTab === tab.value }"
+                        @click="setTab(tab.value)"
+                    >
+                        {{ tab.label }}
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Project grid -->
+        <div class="container pf-grid-container">
+
+            <div v-if="visible.length" class="pf-grid">
+                <Link
+                    v-for="project in visible"
+                    :key="project.id"
+                    :href="project.slug ? route('projectDetail', project.slug) : '#'"
+                    class="pf-card"
+                >
+                    <!-- Image -->
+                    <div class="pf-card-img-wrap">
+                        <img
+                            :src="imgUrl(project)"
+                            :alt="project.title"
+                            class="pf-card-img"
+                            loading="lazy"
+                            @error="$event.target.src = FALLBACK"
+                        />
+                        <span
+                            class="pf-card-badge"
+                            :style="{ background: badgeColor(project.service_type) }"
+                        >{{ shortType(project.service_type) }}</span>
+
+                        <span
+                            v-if="project.status"
+                            class="pf-card-status"
+                            :class="project.status === 'completed' ? 'pf-status-done' : 'pf-status-wip'"
+                        >{{ project.status === 'completed' ? 'Completed' : 'On Going' }}</span>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="pf-card-body">
+                        <h3 class="pf-card-title">{{ project.title }}</h3>
+
+                        <ul class="pf-card-meta">
+                            <li v-if="project.client">
+                                <i class="bi bi-building"></i>
+                                <span>{{ project.client }}</span>
+                            </li>
+                            <li v-if="project.location">
+                                <i class="bi bi-geo-alt"></i>
+                                <span>{{ project.location }}</span>
+                            </li>
+                            <li v-if="yearFromDuration(project.duration)">
+                                <i class="bi bi-calendar3"></i>
+                                <span>{{ yearFromDuration(project.duration) }}</span>
+                            </li>
+                        </ul>
+
+                        <span class="pf-card-cta">
+                            View Details <i class="bi bi-arrow-right"></i>
+                        </span>
+                    </div>
+                </Link>
+            </div>
+
+            <!-- Empty state -->
+            <div v-else class="pf-empty">
+                <i class="bi bi-search"></i>
+                <p>No projects found.</p>
+            </div>
+
+            <!-- Load More -->
+            <div v-if="hasMore" class="pf-load-wrap">
+                <button class="pf-load-btn" @click="loadMore">
+                    Load More Projects <i class="bi bi-arrow-clockwise"></i>
+                </button>
+            </div>
+
         </div>
     </section>
 </template>
 
 <style scoped>
-.visually-hidden {
-    position: absolute !important;
-    width: 1px; height: 1px;
-    padding: 0; margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
+/* ══════════════════════════════════════════
+   HERO EXTENSIONS (on top of global .page-hero)
+══════════════════════════════════════════ */
+.pf-hero-ext {
+    min-height: 0 !important;   /* override global 72vh */
+    height: auto;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+    padding-bottom: 0 !important;
+}
+
+/* Override global overlay — hanya gelap di area teks hero, bukan stats strip */
+.pf-hero-overlay-ext {
+    background:
+        linear-gradient(90deg, rgba(10,20,50,0.72) 0%, rgba(10,20,50,0.40) 55%, rgba(10,20,50,0.10) 100%),
+        linear-gradient(180deg, rgba(10,20,50,0.50) 0%, rgba(10,20,50,0.08) 45%, rgba(10,20,50,0.0) 75%) !important;
+    /* berhenti sebelum stats strip — z-index 1 sudah dari global */
+}
+
+.pf-hero-body-ext {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-top: 180px;
+    padding-bottom: 40px;
+}
+
+/* Stats strip — background solid sendiri, tidak kena overlay foto */
+.pf-stats-strip {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    flex-shrink: 0;
+    margin-bottom: 0;
+}
+
+/* ══════════════════════════════════════════
+   FILTER SECTION
+══════════════════════════════════════════ */
+.pf-section {
+    background: #f0f2f8;
+    padding: 0 0 72px !important;  /* override global section padding: 80px 0 */
+    margin: 0;
+    overflow: visible;
+}
+
+/* Sticky controls */
+.pf-controls-wrap {
+    background: #fff;
+    border-bottom: 1px solid #e3e7f0;
+    box-shadow: 0 2px 16px rgba(43, 65, 132, 0.07);
+    position: sticky;
+    top: 70px;
+    z-index: 20;
+}
+
+.pf-controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+/* Search */
+.pf-search-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+.pf-search-icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    font-size: 14px;
+    pointer-events: none;
+}
+.pf-search {
+    width: 240px;
+    padding: 10px 14px 10px 38px;
+    border: 1.5px solid #dde1ee;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #1a1a2e;
+    background: #f7f8fc;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+}
+.pf-search::placeholder { color: #9ca3af; }
+.pf-search:focus {
+    border-color: #2B4184;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(43,65,132,0.08);
+}
+
+/* Tabs */
+.pf-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.pf-tab {
+    padding: 8px 18px;
+    border-radius: 50px;
+    border: 1.5px solid #dde1ee;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 600;
+    color: #52565e;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
     white-space: nowrap;
-    border: 0;
+    line-height: 1;
+}
+.pf-tab:hover:not(.pf-tab--active) {
+    border-color: #2B4184;
+    color: #2B4184;
+    background: rgba(43,65,132,0.04);
+}
+.pf-tab--active {
+    background: #2B4184;
+    border-color: #2B4184;
+    color: #fff;
 }
 
-/* ── Section ── */
-.portfolio-grid-section {
-    padding: 0;
-    background: var(--navy);
+/* ══════════════════════════════════════════
+   GRID
+══════════════════════════════════════════ */
+.pf-grid-container {
+    padding-top: 36px;
 }
 
-/* ── Grid ── */
-.portfolio-grid {
+.pf-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
 }
 
 /* ── Card ── */
 .pf-card {
-    position: relative;
-    min-height: 380px;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: 28px 24px;
+    background: #fff;
+    border-radius: 14px;
     overflow: hidden;
-    cursor: pointer;
-    text-decoration: none;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
-}
-
-/* ── Photo background ── */
-.pf-card-bg {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-    transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-.pf-card:hover .pf-card-bg {
-    transform: scale(1.08);
-}
-
-/* ── Gradient overlay ── */
-.pf-overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: linear-gradient(
-        to top,
-        rgba(13, 20, 40, 0.96) 0%,
-        rgba(18, 28, 58, 0.62) 45%,
-        rgba(18, 28, 58, 0.16) 100%
-    );
-}
-
-/* ── Content ── */
-.pf-content {
-    position: relative;
-    z-index: 3;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    text-decoration: none;
+    border: 1px solid #e8ecf6;
+    box-shadow: 0 1px 4px rgba(43,65,132,0.06), 0 4px 16px rgba(43,65,132,0.04);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.pf-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 32px rgba(43,65,132,0.14);
 }
 
-/* ── Badge ── */
-.pf-badge {
-    display: inline-block;
-    background: rgba(43, 65, 132, 0.85);
-    color: #fff;
+/* Image area */
+.pf-card-img-wrap {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: #c8d0e8;
+    flex-shrink: 0;
+}
+.pf-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s ease;
+}
+.pf-card:hover .pf-card-img {
+    transform: scale(1.06);
+}
+
+.pf-card-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 4px 10px;
+    border-radius: 4px;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
-    padding: 4px 12px;
-    border-radius: 50px;
-    width: fit-content;
-    backdrop-filter: blur(6px);
-}
-
-/* ── Title ── */
-.pf-title {
-    font-family: "Figtree", sans-serif;
-    font-weight: 800;
-    font-size: clamp(15px, 1.4vw, 19px);
     color: #fff;
-    line-height: 1.3;
-    margin: 0;
+    z-index: 2;
+    line-height: 1;
+}
+.pf-card-status {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    z-index: 2;
+    line-height: 1;
+}
+.pf-status-done { background: rgba(21,128,61,0.88); color: #fff; }
+.pf-status-wip  { background: rgba(180,83,9,0.88);  color: #fff; }
+
+/* Card body */
+.pf-card-body {
+    padding: 20px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
 }
 
-/* ── Meta (slide-up on hover) ── */
-.pf-meta {
+.pf-card-title {
+    font-family: "Figtree", sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: #1a2a4a;
+    line-height: 1.45;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.pf-card-meta {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: flex;
     flex-direction: column;
     gap: 5px;
-    max-height: 0;
-    overflow: hidden;
-    opacity: 0;
-    transition: max-height 0.4s ease, opacity 0.35s ease;
-    will-change: max-height;
-    contain: layout;
 }
-.pf-card:hover .pf-meta {
-    max-height: 80px;
-    opacity: 1;
-}
-.pf-meta-row {
+.pf-card-meta li {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 7px;
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.65);
+    font-size: 12.5px;
+    color: #6b7280;
+    line-height: 1.4;
 }
-.pf-meta-row i {
-    color: var(--tint);
+.pf-card-meta li i {
+    color: #2B4184;
     font-size: 12px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+.pf-card-meta li span {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
 }
 
-/* ── CTA link ── */
-.pf-cta {
+.pf-card-cta {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 1px;
+    letter-spacing: 0.8px;
     text-transform: uppercase;
-    color: var(--tint);
-    margin-top: 4px;
+    color: #2B4184;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid #eef0f8;
+    transition: gap 0.2s ease;
 }
-.pf-cta i, .pf-cta svg {
-    transition: transform 0.25s ease;
+.pf-card:hover .pf-card-cta { gap: 10px; }
+
+/* ── Empty ── */
+.pf-empty {
+    text-align: center;
+    padding: 80px 0;
+    color: #9ca3af;
 }
-.pf-card:hover .pf-cta i, .pf-card:hover .pf-cta svg {
-    transform: translateX(4px);
+.pf-empty i { font-size: 40px; display: block; margin-bottom: 12px; }
+.pf-empty p { font-size: 15px; }
+
+/* ── Load More ── */
+.pf-load-wrap {
+    display: flex;
+    justify-content: center;
+    padding-top: 48px;
+}
+.pf-load-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 36px;
+    border-radius: 50px;
+    border: 2px solid #2B4184;
+    background: transparent;
+    color: #2B4184;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: background 0.25s, color 0.25s;
+}
+.pf-load-btn:hover {
+    background: #2B4184;
+    color: #fff;
+}
+.pf-load-btn i { transition: transform 0.45s ease; }
+.pf-load-btn:hover i { transform: rotate(180deg); }
+
+/* ══════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════ */
+@media (max-width: 1024px) {
+    .pf-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .pf-stat-sep { margin: 0 24px; }
 }
 
-/* ── Gold border bottom sweep ── */
-.pf-border {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    height: 3px;
-    width: 100%;
-    background: var(--tint);
-    z-index: 4;
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.45s ease;
-}
-.pf-card:hover .pf-border {
-    transform: scaleX(1);
+@media (max-width: 768px) {
+    .pf-hero-ext { min-height: auto; }
+    .pf-controls { gap: 12px; }
+    .pf-search { width: 100%; }
+    .pf-search-wrap { width: 100%; }
+    .pf-tabs {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+    }
+    .pf-tabs::-webkit-scrollbar { display: none; }
 }
 
-/* ── Responsive ── */
-@media (max-width: 991px) {
-    .portfolio-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-@media (max-width: 575px) {
-    .portfolio-grid {
-        grid-template-columns: 1fr;
-    }
-    .pf-card {
-        min-height: 300px;
-    }
-    /* Always show meta on mobile (no hover) */
-    .pf-meta {
-        max-height: 80px;
-        opacity: 1;
-    }
+@media (max-width: 600px) {
+    .pf-grid { grid-template-columns: 1fr; gap: 16px; }
+    .pf-stat-sep { margin: 0 16px; }
+    .pf-stat i { font-size: 20px; }
+    .pf-stat-text strong { font-size: 20px; }
+    .pf-controls-wrap { position: static; }
 }
 </style>

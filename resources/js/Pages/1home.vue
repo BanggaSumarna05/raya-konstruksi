@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from "vue";
-import { Head, Link } from "@inertiajs/vue3";
+import { Head, Link, usePage } from "@inertiajs/vue3";
 import Lenis from "@studio-freight/lenis";
 
 const props = defineProps({
@@ -64,6 +64,9 @@ const indIndex = ref(0);
 const indDir = ref(1);
 const indCount = String(industries.length).padStart(2, "0");
 const currentIndustry = computed(() => industries[indIndex.value]);
+
+const page = usePage();
+const siteStats = computed(() => page.props.siteStats ?? { projectCount: 44, clientCount: 25 });
 
 function industryNum(i) {
     return String(i + 1).padStart(2, "0");
@@ -365,11 +368,11 @@ function markBlogImageBroken(id) {
                 <div class="h-hero-foot">
                     <dl class="h-hero-stats">
                         <div>
-                            <dd>50<span class="h-plus">+</span></dd>
+                            <dd>{{ siteStats.projectCount }}<span class="h-plus">+</span></dd>
                             <dt>Projects</dt>
                         </div>
                         <div>
-                            <dd>20<span class="h-plus">+</span></dd>
+                            <dd>{{ siteStats.clientCount }}<span class="h-plus">+</span></dd>
                             <dt>Clients</dt>
                         </div>
                         <div>
@@ -403,7 +406,7 @@ function markBlogImageBroken(id) {
                 <div class="h-svc-cards">
 
                     <Link :href="route('constructionFabrication')" class="h-svc-card">
-                        <img src="/assets/img/svc-fabrication.webp" alt="Raya Konstruksi welder fabricating plant piping" loading="lazy" width="800" height="1250" />
+                        <img src="/assets/img/page/whatwedo/Fabrication_Construction.webp" alt="Raya Konstruksi welder fabricating plant piping" loading="lazy" width="800" height="1250" />
                         <span class="h-svc-shade" aria-hidden="true"></span>
                         <span class="h-svc-num">01</span>
                         <span class="h-svc-foot">
@@ -416,7 +419,7 @@ function markBlogImageBroken(id) {
                     </Link>
 
                     <Link :href="route('plantMaintenance')" class="h-svc-card">
-                        <img src="/assets/img/refresh/svc-plant.webp" alt="Plant operation and maintenance" loading="lazy" width="1200" height="900" />
+                        <img src="/assets/img/page/whatwedo/Operation_Maintenance.webp" alt="Plant operation and maintenance" loading="lazy" width="1200" height="900" />
                         <span class="h-svc-shade" aria-hidden="true"></span>
                         <span class="h-svc-num">02</span>
                         <span class="h-svc-foot">
@@ -429,7 +432,7 @@ function markBlogImageBroken(id) {
                     </Link>
 
                     <Link :href="route('catalyst-loading')" class="h-svc-card">
-                        <img src="/assets/img/projects/lotte-catalyst/catalyst-3.webp" alt="Catalyst handling operation" loading="lazy" width="360" height="720" />
+                        <img src="/assets/img/page/whatwedo/Catalyst.webp" alt="Catalyst handling operation" loading="lazy" width="360" height="720" />
                         <span class="h-svc-shade" aria-hidden="true"></span>
                         <span class="h-svc-num">03</span>
                         <span class="h-svc-foot">
@@ -442,7 +445,7 @@ function markBlogImageBroken(id) {
                     </Link>
 
                     <Link :href="route('whatWeDo')" class="h-svc-card">
-                        <img src="/assets/img/projects/enerco-1/enerco-1.webp" alt="Civil and road works" loading="lazy" width="360" height="720" />
+                        <img src="/assets/img/page/whatwedo/Civil_Infrastructure.webp" alt="Civil and road works" loading="lazy" width="360" height="720" />
                         <span class="h-svc-shade" aria-hidden="true"></span>
                         <span class="h-svc-num">04</span>
                         <span class="h-svc-foot">
@@ -879,55 +882,7 @@ function markBlogImageBroken(id) {
         <!-- ============================================================
              13 - NEWS
         ============================================================ -->
-        <section class="h-section">
-            <div class="h-container">
-                <header class="h-section-head">
-                    <div class="h-section-head-copy">
-                        <span class="h-eyebrow">Latest Updates</span>
-                        <h2 class="h-h2">News &amp; Updates</h2>
-                    </div>
-                    <Link :href="route('news')" class="h-link h-section-head-link">
-                        View All News <i class="bi bi-arrow-right"></i>
-                    </Link>
-                </header>
-
-                <div v-if="blogs && blogs.length > 0" class="h-news-grid">
-                    <article v-for="blog in blogs.slice(0, 3)" :key="blog.id" class="h-news">
-                        <Link :href="route('newsDetail', blog.slug)" class="h-news-media">
-                            <img
-                                v-if="blog.image && !brokenBlogImages.includes(blog.id)"
-                                :src="'/storage/' + blog.image"
-                                :alt="blog.title"
-                                loading="lazy"
-                                width="280"
-                                height="280"
-                                @error="markBlogImageBroken(blog.id)"
-                            />
-                            <span v-else class="h-news-placeholder">
-                                <span class="h-news-placeholder-tag">Project Update</span>
-                                <i class="bi bi-arrow-up-right"></i>
-                            </span>
-                        </Link>
-
-                        <div class="h-news-body">
-                            <span class="h-news-date">
-                                {{ blog.published_at ? new Date(blog.published_at).toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'}) : '' }}
-                            </span>
-                            <Link :href="route('newsDetail', blog.slug)" class="h-news-title">{{ blog.title }}</Link>
-                        </div>
-
-                        <Link :href="route('newsDetail', blog.slug)" class="h-news-arrow" aria-label="Read article">
-                            <i class="bi bi-arrow-up-right"></i>
-                        </Link>
-                    </article>
-                </div>
-
-                <div v-else class="h-news-empty">
-                    <p class="h-body">Project updates will be published here.</p>
-                </div>
-            </div>
-        </section>
-
+        
         <!-- ============================================================
              14 - CAREERS
         ============================================================ -->
@@ -946,7 +901,7 @@ function markBlogImageBroken(id) {
                                 <div class="h-careers-stat">
                                     <i class="bi bi-buildings" aria-hidden="true"></i>
                                     <div class="h-careers-stat-copy">
-                                        <strong>50+</strong>
+                                        <strong>{{ siteStats.projectCount }}+</strong>
                                         <span>Completed Projects</span>
                                     </div>
                                 </div>
@@ -960,7 +915,7 @@ function markBlogImageBroken(id) {
                                 <div class="h-careers-stat">
                                     <i class="bi bi-people" aria-hidden="true"></i>
                                     <div class="h-careers-stat-copy">
-                                        <strong>20+</strong>
+                                        <strong>{{ siteStats.clientCount }}+</strong>
                                         <span>Trusted Clients</span>
                                     </div>
                                 </div>
@@ -1758,11 +1713,11 @@ function markBlogImageBroken(id) {
     max-width: 170px;
     max-height: none;
     object-fit: contain;
-    filter: grayscale(100%);
-    opacity: 0.7;
-    transition: filter 0.3s, opacity 0.3s;
+    filter: none;
+    opacity: 1;
+    transition: opacity 0.3s;
 }
-.h-logo-box:hover img { filter: grayscale(0%); opacity: 1; }
+.h-logo-box:hover img { opacity: 0.85; }
 
 @keyframes h-marquee {
     from { transform: translateX(0); }
@@ -2729,9 +2684,9 @@ function markBlogImageBroken(id) {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 4 / 3.1;
+    aspect-ratio: 4 / 5;
     object-fit: cover;
-    object-position: 50% 42%;
+    object-position: 50% 30%;
 }
 
 .h-careers-stats {
@@ -2808,7 +2763,7 @@ function markBlogImageBroken(id) {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 64px 64px 112px 118px;
+    padding: 48px 56px 80px 96px;
 }
 
 .h-careers-eyebrow {

@@ -9,6 +9,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
     <title inertia>Raya Konstruksi Internasional</title>
+    
 
     <!-- Self-hosted font — Figtree (headings, display & body) -->
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -61,14 +62,7 @@
     <noscript>
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" crossorigin="anonymous" />
     </noscript>
-    <!-- Font Awesome — async -->
-    <link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
-        integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
-        crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <noscript>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" crossorigin="anonymous" />
-    </noscript>
+    <!-- Font Awesome removed — no `fa-*`/`fas` classes used anywhere; Bootstrap Icons covers all icons -->
     <!-- AOS — async -->
     <link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="/assets/vendor/aos/aos.css" />
     <noscript><link rel="stylesheet" href="/assets/vendor/aos/aos.css" /></noscript>
@@ -341,7 +335,7 @@
     <script src="/assets/vendor/swiper/swiper-bundle.min.js" defer></script>
     <!-- CDN Swiper removed — vendor copy above is the single source -->
     <script src="https://cdn.jsdelivr.net/npm/@srexi/purecounterjs/dist/purecounter_vanilla.js" defer></script>
-    <script src="/assets/vendor/php-email-form/validate.js" defer></script>
+    <!-- php-email-form validate.js removed — template form JS is unused; inquiry form is handled by Inertia/reCAPTCHA -->
     <!-- Template Main JS File -->
     <script src="/assets/js/main.js" defer></script>
 

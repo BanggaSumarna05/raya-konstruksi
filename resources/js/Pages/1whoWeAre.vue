@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { usePageMotion } from '../Composables/usePageMotion';
 
@@ -19,28 +19,31 @@ const props = defineProps({
 const logoClients = computed(() => (props.clients || []).filter((c) => c.logo_url));
 const recentProjects = computed(() => (props.projects || []).slice(0, 3));
 
+const page = usePage();
+const siteStats = computed(() => page.props.siteStats ?? { projectCount: 44, clientCount: 25 });
+
 const businessData = [
     {
         title: "Fabrication & Construction",
-        img: "/assets/img/refresh/wwd-construction.webp",
+        img: "/assets/img/page/whatwedo/Fabrication_Construction.webp",
         route: "constructionFabrication",
         text: "Steel structure, piping, mechanical erection, and tank fabrication."
     },
     {
         title: "Catalyst Handling",
-        img: "/assets/img/cover-catalyst.webp",
+        img: "/assets/img/page/whatwedo/Catalyst.webp",
         route: "catalyst-loading",
         text: "Atmospheric and inert catalyst loading, unloading, and change-out services."
     },
     {
         title: "Operation & Maintenance",
-        img: "/assets/img/refresh/wwd-plant.webp",
+        img: "/assets/img/page/whatwedo/Operation_Maintenance.webp",
         route: "plantMaintenance",
         text: "Welding, tank maintenance, rotating equipment, and plant maintenance support."
     },
     {
         title: "Civil & Infrastructure",
-        img: "/assets/img/cover-soil.webp",
+        img: "/assets/img/page/whatwedo/Civil_Infrastructure.webp",
         route: "portfolio",
         text: "Earthworks, foundations, drainage, and industrial access road construction."
     }
@@ -93,30 +96,6 @@ function trackSpot(e) {
                         <div class="wwa-photo-card">
                             <img src="/assets/img/refresh/who-profile.webp" alt="Raya Konstruksi tank construction"
                                 loading="lazy" width="1448" height="1086" />
-                            <div class="wwa-photo-stats">
-                                <div class="wwa-photo-stat">
-                                    <i class="bi bi-buildings"></i>
-                                    <div class="wwa-photo-stat-copy">
-                                        <strong>50+</strong>
-                                        <span>Completed Projects</span>
-                                    </div>
-                                </div>
-                                <div class="wwa-photo-stat">
-                                    <i class="bi bi-geo-alt"></i>
-                                    <div class="wwa-photo-stat-copy">
-                                        <strong>14</strong>
-                                        <span>Project Regions</span>
-                                    </div>
-                                </div>
-                                <div class="wwa-photo-stat">
-                                    <i class="bi bi-people"></i>
-                                    <div class="wwa-photo-stat-copy">
-                                        <strong>20+</strong>
-                                        <span>Trusted Clients</span>
-                                    </div>
-                                </div>
-                                <span class="wwa-photo-wedge" aria-hidden="true"></span>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -149,6 +128,28 @@ function trackSpot(e) {
         </div>
     </section>
 
+    <!-- ── Stats Strip ── -->
+    <section class="site-stats-strip" aria-label="Company statistics">
+        <div class="container site-stats-inner">
+            <div class="site-stat">
+                <div class="site-stat-num">{{ siteStats.projectCount }}<sup>+</sup></div>
+                <div class="site-stat-label">Completed Projects</div>
+            </div>
+            <div class="site-stat">
+                <div class="site-stat-num">{{ siteStats.clientCount }}<sup>+</sup></div>
+                <div class="site-stat-label">Trusted Clients</div>
+            </div>
+            <div class="site-stat">
+                <div class="site-stat-num">14</div>
+                <div class="site-stat-label">Project Regions</div>
+            </div>
+            <div class="site-stat">
+                <div class="site-stat-num">5<sup>+</sup></div>
+                <div class="site-stat-label">Industries</div>
+            </div>
+        </div>
+    </section>
+
     <!-- ── Vision & Mission ── -->
     <section id="vision" class="wwa-vision">
         <span class="wwa-diag-bg" aria-hidden="true"></span>
@@ -161,30 +162,6 @@ function trackSpot(e) {
                     <div class="wwa-photo-card">
                         <img src="/assets/img/refresh/who-direction.webp" alt="Raya Konstruksi site supervisor directing works"
                             loading="lazy" width="576" height="1024" />
-                        <div class="wwa-photo-stats">
-                            <div class="wwa-photo-stat">
-                                <i class="bi bi-buildings"></i>
-                                <div class="wwa-photo-stat-copy">
-                                    <strong>50+</strong>
-                                    <span>Completed Projects</span>
-                                </div>
-                            </div>
-                            <div class="wwa-photo-stat">
-                                <i class="bi bi-geo-alt"></i>
-                                <div class="wwa-photo-stat-copy">
-                                    <strong>14</strong>
-                                    <span>Project Regions</span>
-                                </div>
-                            </div>
-                            <div class="wwa-photo-stat">
-                                <i class="bi bi-people"></i>
-                                <div class="wwa-photo-stat-copy">
-                                    <strong>20+</strong>
-                                    <span>Trusted Clients</span>
-                                </div>
-                            </div>
-                            <span class="wwa-photo-wedge" aria-hidden="true"></span>
-                        </div>
                     </div>
                 </div>
 
@@ -1306,7 +1283,7 @@ function trackSpot(e) {
 
 /* ── Clients band ── */
 .wwa-clients {
-    background: #2B4184;
+    background: #1E1E1E;
     padding: 72px 0;
 }
 .wwa-clients-inner {
@@ -1378,16 +1355,21 @@ function trackSpot(e) {
     align-items: center;
     justify-content: center;
     flex: none;
-    width: 108px;
-    height: 54px;
-    background: rgba(255, 255, 255, 0.95);
-    border-radius: 8px;
+    width: 148px;
+    height: 72px;
+    background: transparent;
+    border-radius: 0;
 }
 .wwa-logo-box img {
     width: auto;
-    height: 30px;
-    max-width: 82px;
+    height: 48px;
+    max-width: 130px;
     object-fit: contain;
+    opacity: 0.85;
+    transition: opacity 0.3s;
+}
+.wwa-marquee:hover .wwa-logo-box img {
+    opacity: 1;
 }
 @keyframes wwa-marquee {
     from { transform: translateX(0); }

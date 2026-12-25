@@ -36,3 +36,13 @@ deployment:
     - /bin/cp -R $DEPLOYPATH/public/build/. /home/rayakonstruksi/public_html/build/
     - /bin/cp -R $DEPLOYPATH/public/assets/. /home/rayakonstruksi/public_html/assets/
     - /bin/cp $DEPLOYPATH/public/icon.png /home/rayakonstruksi/public_html/icon.png 2>/dev/null || true
+
+    # ── 9. Pastikan index.php root public_html meneruskan ke Laravel ─────────
+    # File ini HARUS ada agar semua URL (/rk130718, /masuk-130718, dll.) sampai ke Laravel.
+    # index.php asli cPanel (placeholder) mengembalikan 405 untuk semua Laravel route.
+    - |
+      cat > /home/rayakonstruksi/public_html/index.php << 'PHPEOF'
+      <?php
+      $_SERVER['SCRIPT_FILENAME'] = __DIR__ . '/raya-konstruksi/public/index.php';
+      require __DIR__ . '/raya-konstruksi/public/index.php';
+      PHPEOF

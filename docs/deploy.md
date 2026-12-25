@@ -59,9 +59,10 @@ perubahan file upload lokal harus di-copy manual lewat File Manager cPanel.
 
 ## 3. Verifikasi pasca-deploy
 
-- Beranda produksi terbuka normal (bukan 405). Jika 405 muncul di `/`:
-  jalankan `php artisan route:clear` di server, lalu hapus baris
-  `route:cache` dari `.cpanel.yml` untuk deploy berikutnya.
+- Beranda produksi terbuka normal (bukan 405). Jika 405 muncul di `/` atau di
+  panel admin (`/rk130718`): jalankan `php artisan route:clear` di server.
+  `route:cache` sudah dihapus dari `.cpanel.yml` karena pada stack Apache/cPanel
+  cache rute terbukti memicu 405; jangan ditambahkan kembali.
 - DevTools → Network (hard reload): total transfer beranda desktop ±3 MB
   (sebelumnya ±19 MB). Video hero terkirim ±1,4 MB, bukan 17,6 MB.
 - Login admin di `/masuk-130718` memakai kredensial produksi.

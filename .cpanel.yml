@@ -20,7 +20,8 @@ deployment:
 
     # ── 5. Rebuild cache untuk production ────────────────────────────────────
     - cd $DEPLOYPATH && /usr/local/bin/php artisan config:cache
-    - cd $DEPLOYPATH && /usr/local/bin/php artisan route:cache
+    # route:cache sengaja tidak dipakai — pada stack Apache/cPanel ini cache rute
+    # terbukti memicu 405 Method Not Allowed (GET route '/' / panel admin).
     - cd $DEPLOYPATH && /usr/local/bin/php artisan view:cache
     - cd $DEPLOYPATH && /usr/local/bin/php artisan event:cache
 

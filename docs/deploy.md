@@ -24,6 +24,19 @@ git push origin main
 Yang ikut deploy (tracked): kode, migrasi, seeder, `public/assets/**`, `public/build/**`,
 `.cpanel.yml`.
 
+**Perhatian — foto proyek di `public/assets/img/projects/**`:**
+`.gitignore` mengecualikan file mentah `.png/.jpg/.jpeg/.JPG/.jfif` di folder itu,
+sementara seeder dan baris DB memreferensikan nama file persis (termasuk `WhatsApp
+Image ….jpeg`). Foto yang direferensikan tapi belum dilacak tidak akan sampai server.
+Sebelum push setiap kali menambah/mengubah foto proyek:
+
+```powershell
+php scripts/audit-project-images.php   # daftar "untracked-referenced"
+git add -f <path yang muncul di daftar>
+```
+
+File yang sudah pernah ditrack tetap ter-deploy walau ekstensinya di-ignore.
+
 Yang TIDAK ikut deploy (di-ignore): `.env`, `node_modules`, `vendor`, `storage/app/**`
 (termasuk upload `storage/app/public/**` dan folder `storage/app/backups`).
 

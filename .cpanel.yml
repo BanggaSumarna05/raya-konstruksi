@@ -37,7 +37,16 @@ deployment:
     - /bin/cp -R $DEPLOYPATH/public/assets/. /home/rayakonstruksi/public_html/assets/
     - /bin/cp $DEPLOYPATH/public/icon.png /home/rayakonstruksi/public_html/icon.png 2>/dev/null || true
 
-    # ── 9. Pastikan index.php root public_html meneruskan ke Laravel ─────────
+    # ── 9. Publish & sync aset Filament, Livewire, vendor ke public_html root ─
+    # Diperlukan karena URL /css/filament/, /js/filament/, /vendor/livewire/ harus
+    # dapat diakses langsung dari domain root (bukan dari subfolder raya-konstruksi/public/).
+    - cd $DEPLOYPATH && /usr/local/bin/php artisan vendor:publish --tag=filament-assets --force --quiet
+    - cd $DEPLOYPATH && /usr/local/bin/php artisan vendor:publish --tag=livewire:assets --force --quiet
+    - /bin/cp -R $DEPLOYPATH/public/css/. /home/rayakonstruksi/public_html/css/
+    - /bin/cp -R $DEPLOYPATH/public/js/. /home/rayakonstruksi/public_html/js/
+    - /bin/cp -R $DEPLOYPATH/public/vendor/. /home/rayakonstruksi/public_html/vendor/
+
+    # ── 10. Pastikan index.php root public_html meneruskan ke Laravel ─────────
     # File ini HARUS ada agar semua URL (/rk130718, /masuk-130718, dll.) sampai ke Laravel.
     # index.php asli cPanel (placeholder) mengembalikan 405 untuk semua Laravel route.
     - |

@@ -16,13 +16,15 @@ class Project extends Model
         'location',
         'service_type',
         'status',
+        'sort_date',
         'image',
         'description',
         'gallery',
     ];
 
     protected $casts = [
-        'gallery' => 'array',
+        'gallery'   => 'array',
+        'sort_date' => 'date',
     ];
 
     protected static function boot()

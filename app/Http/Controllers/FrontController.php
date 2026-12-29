@@ -669,11 +669,9 @@ class FrontController extends Controller
             Project::query()
                 ->select(['id', 'title', 'slug', 'client', 'duration', 'location', 'service_type', 'image', 'created_at'])
                 ->whereNotNull('slug')
-                ->orderBy('created_at', 'desc')
+                ->orderByRaw('COALESCE(sort_date, DATE(created_at)) DESC')
+                ->limit(8)
                 ->get()
-                ->sortByDesc(fn ($p) => $p->started_at?->timestamp ?? $p->created_at->timestamp)
-                ->take(8)
-                ->values()
                 ->map(fn ($p) => [
                 'id'           => $p->id,
                 'title'        => $p->title,
@@ -707,11 +705,9 @@ class FrontController extends Controller
             Project::query()
                 ->select(['id', 'title', 'slug', 'client', 'location', 'service_type', 'image', 'created_at', 'duration'])
                 ->whereNotNull('slug')
-                ->orderBy('created_at', 'desc')
+                ->orderByRaw('COALESCE(sort_date, DATE(created_at)) DESC')
+                ->limit(3)
                 ->get()
-                ->sortByDesc(fn ($p) => $p->started_at?->timestamp ?? $p->created_at->timestamp)
-                ->take(3)
-                ->values()
                 ->map(fn ($p) => [
                 'id'           => $p->id,
                 'title'        => $p->title,
@@ -947,10 +943,8 @@ class FrontController extends Controller
             Project::query()
                 ->select(['id', 'title', 'slug', 'client', 'duration', 'location', 'service_type', 'status', 'image', 'gallery', 'created_at'])
                 ->whereNotNull('slug')
-                ->orderBy('created_at', 'desc')
+                ->orderByRaw('COALESCE(sort_date, DATE(created_at)) DESC')
                 ->get()
-                ->sortByDesc(fn ($p) => $p->started_at?->timestamp ?? $p->created_at->timestamp)
-                ->values()
                 ->map(fn ($p) => [
                 'id'           => $p->id,
                 'title'        => $p->title,

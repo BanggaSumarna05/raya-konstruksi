@@ -496,12 +496,12 @@ function markBlogImageBroken(id) {
                         <div class="h-marquee-track">
                             <div class="h-marquee-set">
                                 <div v-for="c in logoClients" :key="'logo-' + c.id" class="h-logo-box">
-                                    <img :src="c.logo_url" :alt="c.name" width="130" height="44" @error="onClientLogoError(c.id)" />
+                                    <img :src="c.logo_url" :alt="c.name" width="220" height="56" @error="onClientLogoError(c.id)" />
                                 </div>
                             </div>
                             <div class="h-marquee-set" aria-hidden="true">
                                 <div v-for="c in logoClients" :key="'logo-dup-' + c.id" class="h-logo-box">
-                                    <img :src="c.logo_url" alt="" width="130" height="44" @error="onClientLogoError(c.id)" />
+                                    <img :src="c.logo_url" alt="" width="220" height="56" @error="onClientLogoError(c.id)" />
                                 </div>
                             </div>
                         </div>
@@ -1659,7 +1659,7 @@ function markBlogImageBroken(id) {
    05 - CLIENTS
 ============================================================ */
 .h-clients {
-    padding: 104px 0;
+    padding: 120px 0;
     background: var(--paper);
 }
 .h-clients-inner {
@@ -1668,10 +1668,10 @@ function markBlogImageBroken(id) {
     align-items: center;
 }
 .h-clients-title {
-    margin: 0 0 50px;
+    margin: 0 0 56px;
     text-align: center;
     font-family: "Figtree", sans-serif;
-    font-size: clamp(30px, 3.4vw, 46px);
+    font-size: clamp(32px, 3.6vw, 50px);
     font-weight: 600;
     line-height: 1.18;
     letter-spacing: -0.02em;
@@ -1681,11 +1681,11 @@ function markBlogImageBroken(id) {
 .h-clients-title-strong { color: var(--eerie); }
 .h-clients-strip {
     width: 100%;
-    padding: 30px 0;
+    padding: 48px 0;
     border-top: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
 }
-.h-clients-link { margin-top: 32px; }
+.h-clients-link { margin-top: 40px; }
 
 .h-marquee {
     overflow: hidden;
@@ -1704,13 +1704,13 @@ function markBlogImageBroken(id) {
     align-items: center;
     justify-content: center;
     flex: none;
-    height: 46px;
-    margin-right: 88px;
+    height: 72px;
+    margin-right: 100px;
 }
 .h-logo-box img {
     width: auto;
-    height: 34px;
-    max-width: 170px;
+    height: 56px;
+    max-width: 220px;
     max-height: none;
     object-fit: contain;
     filter: none;
@@ -3060,10 +3060,10 @@ function markBlogImageBroken(id) {
     .h-why-list li { grid-template-columns: 44px 1fr; gap: 14px; }
     .h-presence-list ul { grid-template-columns: 1fr; }
     .h-clients { padding: 76px 0; }
-    .h-clients-title { margin-bottom: 34px; }
-    .h-clients-strip { padding: 24px 0; }
-    .h-logo-box { margin-right: 56px; }
-    .h-logo-box img { height: 28px; max-width: 140px; }
+    .h-clients-title { margin-bottom: 40px; }
+    .h-clients-strip { padding: 36px 0; }
+    .h-logo-box { margin-right: 64px; }
+    .h-logo-box img { height: 44px; max-width: 180px; }
     .h-clients-link { margin-top: 26px; }
     .h-news { grid-template-columns: 96px 1fr auto; gap: 14px; padding: 14px; }
     .h-news-title { font-size: 15px; }

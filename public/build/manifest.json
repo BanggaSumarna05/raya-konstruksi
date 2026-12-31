@@ -133,7 +133,7 @@
     ]
   },
   "resources/js/Pages/1home.vue": {
-    "file": "assets/1home-Ds_A45CK.js",
+    "file": "assets/1home-ValtzRIf.js",
     "name": "1home",
     "src": "resources/js/Pages/1home.vue",
     "isDynamicEntry": true,
@@ -143,7 +143,7 @@
       "__plugin-vue_export-helper-BCo6x5W8.js"
     ],
     "css": [
-      "assets/1home-DJHZ4_sF.css"
+      "assets/1home-D9XjF91Q.css"
     ]
   },
   "resources/js/Pages/1news.vue": {
@@ -501,7 +501,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-HFb4RRKb.js",
+    "file": "assets/app-By8MBP3Y.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
